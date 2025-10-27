@@ -1,0 +1,11 @@
+FROM ubuntu:latest AS Builder
+WORKDIR /opt
+RUN apt update -y && apt install maven -y && apt install openjdk-11-jdk -y
+COPY pom.xml .
+COPY src ./src
+RUN mvn clean package
+FROM tomee:jre-11
+WORKDIR /usr/local/webapps
+COPY --from=Builder /opt/target/*.war ./
+ENTRYPOINT ["catalina.sh"]
+CMD ["run"]
